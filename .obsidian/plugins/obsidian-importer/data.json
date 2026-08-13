@@ -1,0 +1,20 @@
+{
+  "secrets": {},
+  "outputLocations": {},
+  "outputSettings": {
+    "html": {
+      "folder": "机器人开发",
+      "attachments": {
+        "mode": "folder",
+        "path": "附件"
+      },
+      "duplicates": "update",
+      "saveSourceId": true
+    }
+  },
+  "onenoteAttachments": {},
+  "sourceFolders": {
+    "html": "C:\\Users\\admin\\Documents\\Codex\\2026-08-05"
+  },
+  "lastSourceFolder": "C:\\Users\\admin\\Documents\\Codex\\2026-08-05"
+}

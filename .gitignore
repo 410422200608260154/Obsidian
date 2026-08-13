@@ -1,0 +1,33 @@
+# 日志文件
+*.log
+
+# 软件缓存文件
+.obsidian/cache/
+.obsidian/index.db
+.obsidian/index.db-shm
+.obsidian/index.db-wal
+
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# 临时文件
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# 工作区文件
+# 包括窗口分割、面板位置、打开的文件列表以及编辑器视图设置等界面布局信息
+# 因为配置中可能包含绝对路径引用，如果知识库移动到不同路径或系统，这些路径可能失效，导致布局错误或文件无法打开
+.obsidian/workspace
+.obsidian/workspace.json
+
+
+# 系统 同步/发布相关
+# 这里不使用官方同步，因此忽略，可自行进行调节
+.obsidian/graph.json
+.obsidian/appearance.json
