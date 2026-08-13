@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1.55米双足人形机器人硬件本体研发方案</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --primary: #1a5f7a;
+    --primary-light: #e8f4f8;
+    --accent: #c0392b;
+    --accent-light: #fdedec;
+    --success: #27ae60;
+    --success-light: #eafaf1;
+    --warning: #d68910;
+    --warning-light: #fef5e7;
+    --text: #2c3e50;
+    --text-light: #5d6d7e;
+    --border: #d5dbdb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 24px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; }
+  h1 {
+    color: var(--primary);
+    font-size: 28px;
+    padding: 20px 0;
+    border-bottom: 3px solid var(--primary);
+    margin-bottom: 24px;
+  }
+  h2 {
+    color: var(--primary);
+    font-size: 22px;
+    margin: 32px 0 16px;
+    padding: 10px 16px;
+    background: var(--primary-light);
+    border-left: 5px solid var(--primary);
+    border-radius: 4px;
+  }
+  h3 {
+    color: var(--text);
+    font-size: 18px;
+    margin: 24px 0 12px;
+    padding-left: 12px;
+    border-left: 3px solid var(--border);
+  }
+  h4 {
+    color: var(--text-light);
+    font-size: 16px;
+    margin: 18px 0 10px;
+  }
+  p { margin: 10px 0; }
+  .card {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 16px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    background: var(--card);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 12px 10px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8f9fb; }
+  tr:hover td { background: var(--primary-light); }
+  .highlight { background: var(--warning-light) !important; font-weight: 600; }
+  .success { background: var(--success-light) !important; }
+  .danger { background: var(--accent-light) !important; }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+  }
+  .badge-primary { background: var(--primary); }
+  .badge-success { background: var(--success); }
+  .badge-warning { background: var(--warning); }
+  .badge-danger { background: var(--accent); }
+  .formula {
+    background: #f4f6f7;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-family: "Courier New", monospace;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .note {
+    background: var(--warning-light);
+    border-left: 4px solid var(--warning);
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  .tip {
+    background: var(--success-light);
+    border-left: 4px solid var(--success);
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  .warning-box {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  ul, ol { margin: 10px 0 10px 24px; }
+  li { margin: 6px 0; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .stat-card {
+    background: var(--card);
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+  .toc {
+    background: var(--card);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin: 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .toc ul { list-style: none; margin-left: 0; }
+  .toc li { margin: 8px 0; }
+  .toc a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .toc a:hover { text-decoration: underline; }
+  .section-number {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    font-size: 14px;
+    margin-right: 8px;
+  }
+  .scroll-table { overflow-x: auto; }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    margin: 2px;
+  }
+  .tag-green { background: #d5f5e3; color: #1e8449; }
+  .tag-blue { background: #d6eaf8; color: #1a5276; }
+  .tag-orange { background: #fae5d3; color: #af601a; }
+  .tag-red { background: #fadbd8; color: #922b21; }
+  @media print {
+    body { background: white; padding: 0; }
+    .card, table { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>1.55米双足人形机器人硬件本体研发方案</h1>
+
+<div class="card">
+<p><strong>项目目标：</strong>研发一台身高约1.55米的双足人形机器人，主要功能为稳定行走及双臂简单操作任务。</p>
+<p><strong>设计参考：</strong>硬件与驱动方案参考 Hugging Face LeRobot Humanoid 开源系统（Virgile Batto 团队，Apache 2.0 许可），机架设计借鉴其开源 Onshape CAD 方案以加速开发进程。</p>
+<p><strong>核心供应商：</strong>关节模组采用北京灵足时代科技有限公司（RobStride Dynamics）准直驱一体化关节模组系列。</p>
+<p><strong>文档版本：</strong>V1.0 &nbsp;|&nbsp; 编制日期：2026-07-19</p>
+</div>
+
+<div class="grid">
+  <div class="stat-card">
+    <div class="stat-value">24</div>
+    <div class="stat-label">全身自由度 (DOF)</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">~30 kg</div>
+    <div class="stat-label">整机重量估算</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">1.55 m</div>
+    <div class="stat-label">身高</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">¥21,774</div>
+    <div class="stat-label">关节模组成本</div>
+  </div>
+</div>
+
+<div class="toc">
+<strong>目录</strong>
+<ul>
+  <li><a href="#sec1"><span class="section-number">1</span>自由度配置方案</a></li>
+  <li><a href="#sec2"><span class="section-number">2</span>关节模组选型</a></li>
+  <li><a href="#sec3"><span class="section-number">3</span>各关节力矩要求估算</a></li>
+  <li><a href="#sec4"><span class="section-number">4</span>机架模型设计及加工</a></li>
+  <li><a href="#sec5"><span class="section-number">5</span>完整BOM清单</a></li>
+  <li><a href="#sec6"><span class="section-number">6</span>实施建议与风险提示</a></li>
+</ul>
+</div>
+
+<!-- ========== 第1部分：自由度配置 ========== -->
+<h2 id="sec1">一、自由度配置方案</h2>
+
+<p>本方案全身共配置 <strong>24个自由度</strong>，分布遵循"下肢优先稳定、上肢轻量灵巧、腰部增强协调、头部满足感知"的原则。下肢采用标准的 6 DOF/腿 配置（3髋+1膝+2踝），确保行走稳定性；上肢采用 4 DOF/臂 轻量化配置（2肩+1肘+1腕），满足简单操作需求；腰部 2 DOF（偏航+侧摆）增强躯干协调性；头部 2 DOF（俯仰+偏航）支持视觉感知。</p>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>部位</th>
+  <th>关节名称</th>
+  <th>自由度数</th>
+  <th>运动方向</th>
+  <th>运动范围（建议）</th>
+  <th>功能说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td rowspan="6"><strong>下肢（单腿）</strong><br>6 DOF × 2 = 12</td>
+  <td>髋关节偏航 (Hip Yaw)</td>
+  <td>1</td>
+  <td>绕垂直轴旋转</td>
+  <td>±45° (±0.79 rad)</td>
+  <td>转向、行走时躯干旋转补偿</td>
+</tr>
+<tr>
+  <td>髋关节侧摆 (Hip Roll)</td>
+  <td>1</td>
+  <td>绕前后轴旋转</td>
+  <td>±30° (±0.52 rad)</td>
+  <td>单腿支撑时骨盆侧向平衡</td>
+</tr>
+<tr>
+  <td>髋关节俯仰 (Hip Pitch)</td>
+  <td>1</td>
+  <td>绕左右轴旋转</td>
+  <td>-100°~+45° (-1.75~+0.79 rad)</td>
+  <td>大腿前后摆动，行走主驱动</td>
+</tr>
+<tr>
+  <td>膝关节俯仰 (Knee Pitch)</td>
+  <td>1</td>
+  <td>绕左右轴旋转</td>
+  <td>-15°~+140° (-0.26~+2.44 rad)</td>
+  <td>小腿屈伸，支撑相缓冲、摆动相抬腿</td>
+</tr>
+<tr>
+  <td>踝关节俯仰 (Ankle Pitch)</td>
+  <td>1</td>
+  <td>绕左右轴旋转</td>
+  <td>-50°~+30° (-0.87~+0.52 rad)</td>
+  <td>足部前后调节，ZMP稳定控制</td>
+</tr>
+<tr>
+  <td>踝关节侧摆 (Ankle Roll)</td>
+  <td>1</td>
+  <td>绕前后轴旋转</td>
+  <td>±30° (±0.52 rad)</td>
+  <td>足部左右调节，侧向平衡</td>
+</tr>
+<tr class="highlight">
+  <td colspan="2"><strong>下肢合计</strong></td>
+  <td colspan="4"><strong>12 DOF（每腿6 DOF × 2腿）</strong></td>
+</tr>
+<tr>
+  <td rowspan="2"><strong>腰部</strong><br>2 DOF</td>
+  <td>腰部偏航 (Waist Yaw)</td>
+  <td>1</td>
+  <td>绕垂直轴旋转</td>
+  <td>±150° (±2.62 rad)</td>
+  <td>上半身相对下半身旋转，转向辅助</td>
+</tr>
+<tr>
+  <td>腰部侧摆 (Waist Roll)</td>
+  <td>1</td>
+  <td>绕前后轴旋转</td>
+  <td>±30° (±0.52 rad)</td>
+  <td>躯干侧向弯曲，操作时重心调节</td>
+</tr>
+<tr>
+  <td rowspan="4"><strong>上肢（单臂）</strong><br>4 DOF × 2 = 8</td>
+  <td>肩关节俯仰 (Shoulder Pitch)</td>
+  <td>1</td>
+  <td>绕左右轴旋转</td>
+  <td>-180°~+90°</td>
+  <td>大臂前后摆动</td>
+</tr>
+<tr>
+  <td>肩关节侧摆 (Shoulder Roll)</td>
+  <td>1</td>
+  <td>绕前后轴旋转</td>
+  <td>-30°~+150°</td>
+  <td>大臂外展内收</td>
+</tr>
+<tr>
+  <td>肘关节俯仰 (Elbow Pitch)</td>
+  <td>1</td>
+  <td>绕左右轴旋转</td>
+  <td>-10°~+140°</td>
+  <td>小臂屈伸</td>
+</tr>
+<tr>
+  <td>腕关节偏航 (Wrist Yaw)</td>
+  <td>1</td>
+  <td>绕垂直轴旋转</td>
+  <td>±180°</td>
+  <td>手腕旋转，简单操作姿态调整</td>
+</tr>
+<tr class="highlight">
+  <td colspan="2"><strong>上肢合计</strong></td>
+  <td colspan="4"><strong>8 DOF（每臂4 DOF × 2臂）</strong></td>
+</tr>
+<tr>
+  <td rowspan="2"><strong>头部</strong><br>2 DOF</td>
+  <td>头部俯仰 (Neck Pitch)</td>
+  <td>1</td>
+  <td>绕左右轴旋转</td>
+  <td>-45°~+45°</td>
+  <td>头部点头，视觉相机俯仰调节</td>
+</tr>
+<tr>
+  <td>头部偏航 (Neck Yaw)</td>
+  <td>1</td>
+  <td>绕垂直轴旋转</td>
+  <td>±90°</td>
+  <td>头部左右转动，环境环视</td>
+</tr>
+<tr class="success">
+  <td colspan="2"><strong>全身总计</strong></td>
+  <td colspan="4"><strong>24 DOF（下肢12 + 腰2 + 上肢8 + 头2）</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip">
+<strong>配置特点说明：</strong>
+<ul>
+  <li><strong>下肢6 DOF/腿</strong>：与宇树H1-2、特斯拉Optimus等主流全尺寸人形机器人一致，是双足行走的标准配置，支持前后行走、侧移、转向等步态。</li>
+  <li><strong>上肢4 DOF/臂</strong>：相比宇树R1（5 DOF/臂）减少腕部俯仰，聚焦"简单操作"需求，显著降低上肢重量与成本。后期可扩展至5-6 DOF。</li>
+  <li><strong>腰部2 DOF</strong>：参考宇树R1 EDU配置，增强躯干活动能力，对行走时重心调节和双臂操作时的姿态配合至关重要。</li>
+  <li><strong>头部2 DOF</strong>：满足深度相机和LiDAR的环境感知扫描需求，支持低头看脚下、抬头看前方、左右环视。</li>
+</ul>
+</div>
+
+<!-- ========== 第2部分：关节模组选型 ========== -->
+<h2 id="sec2">二、关节模组选型</h2>
+
+<h3>2.1 灵足时代 RobStride 产品线概览</h3>
+
+<p>北京灵足时代科技有限公司（RobStride Dynamics）成立于2024年1月，总部位于北京亦庄中关村国际机器人产业园，创始人邵元欣。公司专注机器人一体化关节模组研发制造，产品采用"电机+驱动+减速器+编码器"深度集成设计，已进入宇树科技等头部机器人厂商供应链，产品销往全球20+国家。</p>
+
+<p>RobStride 系列采用 <strong>准直驱（QDD）技术路线</strong>——小减速比行星减速器 + 高速内转子永磁同步电机 + FOC驱动，核心优势：</p>
+<ul>
+  <li><strong>高扭矩密度</strong>：RS04 达 85.72 N·m/kg，行业领先</li>
+  <li><strong>快速响应</strong>：300Hz 控制带宽，适合动态平衡控制</li>
+  <li><strong>抗冲击性强</strong>：行星减速器刚性结构，远优于谐波减速器</li>
+  <li><strong>低成本</strong>：行星减速器成本仅数百元，供应链成熟</li>
+  <li><strong>通信统一</strong>：CANopen / CAN-FD，支持 MIT 控制协议</li>
+</ul>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>型号</th>
+  <th>峰值扭矩</th>
+  <th>额定扭矩</th>
+  <th>额定电压</th>
+  <th>空载转速</th>
+  <th>减速比</th>
+  <th>重量</th>
+  <th>参考单价</th>
+  <th>适用部位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>RS00</strong></td>
+  <td>14 N·m</td>
+  <td>5 N·m @ 100rpm</td>
+  <td>48V (24-60V)</td>
+  <td>315 rpm</td>
+  <td>10:1</td>
+  <td>310g</td>
+  <td>¥598</td>
+  <td>头部、腕部、小关节</td>
+</tr>
+<tr>
+  <td><strong>RS02</strong></td>
+  <td>17 N·m</td>
+  <td>7 N·m @ 100rpm</td>
+  <td>48V (24-60V)</td>
+  <td>410 rpm</td>
+  <td>7.75:1</td>
+  <td>380g</td>
+  <td>¥699</td>
+  <td>肘部、肩部（轻载）</td>
+</tr>
+<tr>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m @ 100rpm</td>
+  <td>48V (15-60V)</td>
+  <td>195 rpm</td>
+  <td>9:1</td>
+  <td>900g</td>
+  <td>¥999</td>
+  <td>踝关节、髋Yaw/Roll、腰部</td>
+</tr>
+<tr>
+  <td><strong>RS04</strong></td>
+  <td>120 N·m</td>
+  <td>40 N·m @ 50rpm</td>
+  <td>48V (15-60V)</td>
+  <td>200 rpm</td>
+  <td>9:1</td>
+  <td>1420g</td>
+  <td>¥1,199</td>
+  <td>髋Pitch、膝关节（重载）</td>
+</tr>
+<tr>
+  <td><strong>RS05</strong></td>
+  <td>5.5 N·m</td>
+  <td>1.8 N·m @ 100rpm</td>
+  <td>48V (15-60V)</td>
+  <td>480 rpm</td>
+  <td>7.75:1</td>
+  <td>191g</td>
+  <td>¥499</td>
+  <td>腕部、手指（超轻载）</td>
+</tr>
+<tr>
+  <td><strong>RS06</strong></td>
+  <td>36 N·m</td>
+  <td>11 N·m @ 100rpm</td>
+  <td>48V (15-60V)</td>
+  <td>480 rpm</td>
+  <td>9:1</td>
+  <td>621g</td>
+  <td>¥849</td>
+  <td>肩关节、中等负载关节</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>通用特性：</strong>FOC驱动方式 / 3相 / CW/CCW / 工作温度-20~50℃ / 机加工钢齿轮 / 双编码器 / IP防护（标准版无，RS02-IP67可选）</p>
+
+<h3>2.2 各部位关节模组选型推荐</h3>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>部位</th>
+  <th>关节</th>
+  <th>数量</th>
+  <th>推荐型号</th>
+  <th>峰值扭矩</th>
+  <th>额定扭矩</th>
+  <th>单件重量</th>
+  <th>小计重量</th>
+  <th>小计成本</th>
+  <th>选型理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td rowspan="6"><strong>下肢</strong></td>
+  <td>髋Pitch（左右）</td>
+  <td>2</td>
+  <td><strong>RS04</strong></td>
+  <td>120 N·m</td>
+  <td>40 N·m</td>
+  <td>1420g</td>
+  <td>2840g</td>
+  <td>¥2,398</td>
+  <td>行走主驱动关节，承担上半身重量前后摆动，力矩需求最大，需120N·m级峰值</td>
+</tr>
+<tr>
+  <td>膝Pitch（左右）</td>
+  <td>2</td>
+  <td><strong>RS04</strong></td>
+  <td>120 N·m</td>
+  <td>40 N·m</td>
+  <td>1420g</td>
+  <td>2840g</td>
+  <td>¥2,398</td>
+  <td>支撑相缓冲冲击力大，需高扭矩冗余保证行走稳定与下蹲能力</td>
+</tr>
+<tr>
+  <td>髋Yaw（左右）</td>
+  <td>2</td>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m</td>
+  <td>900g</td>
+  <td>1800g</td>
+  <td>¥1,998</td>
+  <td>转向扭矩较小，60N·m峰值充足，且减重优于RS04</td>
+</tr>
+<tr>
+  <td>髋Roll（左右）</td>
+  <td>2</td>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m</td>
+  <td>900g</td>
+  <td>1800g</td>
+  <td>¥1,998</td>
+  <td>侧向平衡力矩中等，60N·m满足单腿支撑时骨盆侧摆需求</td>
+</tr>
+<tr>
+  <td>踝Pitch（左右）</td>
+  <td>2</td>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m</td>
+  <td>900g</td>
+  <td>1800g</td>
+  <td>¥1,998</td>
+  <td>ZMP控制关键关节，60N·m满足足部前后调节需求</td>
+</tr>
+<tr>
+  <td>踝Roll（左右）</td>
+  <td>2</td>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m</td>
+  <td>900g</td>
+  <td>1800g</td>
+  <td>¥1,998</td>
+  <td>侧向平衡辅助，与踝Pitch同型号便于供应链统一</td>
+</tr>
+<tr class="highlight">
+  <td colspan="2"><strong>下肢小计</strong></td>
+  <td>12</td>
+  <td>RS04×4 + RS03×8</td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td><strong>12,880g</strong></td>
+  <td><strong>¥12,788</strong></td>
+  <td>核心行走系统，占总成本59%</td>
+</tr>
+<tr>
+  <td rowspan="2"><strong>腰部</strong></td>
+  <td>腰Yaw</td>
+  <td>1</td>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m</td>
+  <td>900g</td>
+  <td>900g</td>
+  <td>¥999</td>
+  <td>躯干旋转扭矩中等，60N·m充足，与下肢统一型号</td>
+</tr>
+<tr>
+  <td>腰Roll</td>
+  <td>1</td>
+  <td><strong>RS03</strong></td>
+  <td>60 N·m</td>
+  <td>21 N·m</td>
+  <td>900g</td>
+  <td>900g</td>
+  <td>¥999</td>
+  <td>躯干侧摆力矩较小，60N·m满足需求</td>
+</tr>
+<tr class="highlight">
+  <td colspan="2"><strong>腰部小计</strong></td>
+  <td>2</td>
+  <td>RS03×2</td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td><strong>1,800g</strong></td>
+  <td><strong>¥1,998</strong></td>
+  <td>统一采用RS03，与下肢踝/髋Yaw-Roll一致</td>
+</tr>
+<tr>
+  <td rowspan="4"><strong>上肢</strong></td>
+  <td>肩Pitch（左右）</td>
+  <td>2</td>
+  <td><strong>RS06</strong></td>
+  <td>36 N·m</td>
+  <td>11 N·m</td>
+  <td>621g</td>
+  <td>1242g</td>
+  <td>¥1,698</td>
+  <td>承担整臂重量前后摆动，36N·m峰值满足轻量操作+抗重力需求</td>
+</tr>
+<tr>
+  <td>肩Roll（左右）</td>
+  <td>2</td>
+  <td><strong>RS06</strong></td>
+  <td>36 N·m</td>
+  <td>11 N·m</td>
+  <td>621g</td>
+  <td>1242g</td>
+  <td>¥1,698</td>
+  <td>大臂外展内收，需克服重力侧向力矩，36N·m充足</td>
+</tr>
+<tr>
+  <td>肘Pitch（左右）</td>
+  <td>2</td>
+  <td><strong>RS02</strong></td>
+  <td>17 N·m</td>
+  <td>7 N·m</td>
+  <td>380g</td>
+  <td>760g</td>
+  <td>¥1,398</td>
+  <td>前臂屈伸，负载较小，17N·m满足简单抓取操作</td>
+</tr>
+<tr>
+  <td>腕Yaw（左右）</td>
+  <td>2</td>
+  <td><strong>RS05</strong></td>
+  <td>5.5 N·m</td>
+  <td>1.8 N·m</td>
+  <td>191g</td>
+  <td>382g</td>
+  <td>¥998</td>
+  <td>腕部旋转，仅调整末端姿态，5.5N·m充足且极致轻量</td>
+</tr>
+<tr class="highlight">
+  <td colspan="2"><strong>上肢小计</strong></td>
+  <td>8</td>
+  <td>RS06×4 + RS02×2 + RS05×2</td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td><strong>3,626g</strong></td>
+  <td><strong>¥5,792</strong></td>
+  <td>轻量化设计，肩部用RS06兼顾性能与重量</td>
+</tr>
+<tr>
+  <td rowspan="2"><strong>头部</strong></td>
+  <td>颈Pitch</td>
+  <td>1</td>
+  <td><strong>RS00</strong></td>
+  <td>14 N·m</td>
+  <td>5 N·m</td>
+  <td>310g</td>
+  <td>310g</td>
+  <td>¥598</td>
+  <td>头部+相机重量约2kg，力臂0.08m，14N·m峰值满足需求</td>
+</tr>
+<tr>
+  <td>颈Yaw</td>
+  <td>1</td>
+  <td><strong>RS00</strong></td>
+  <td>14 N·m</td>
+  <td>5 N·m</td>
+  <td>310g</td>
+  <td>310g</td>
+  <td>¥598</td>
+  <td>头部水平转动，负载更小，14N·m充足</td>
+</tr>
+<tr class="highlight">
+  <td colspan="2"><strong>头部小计</strong></td>
+  <td>2</td>
+  <td>RS00×2</td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td><strong>620g</strong></td>
+  <td><strong>¥1,196</strong></td>
+  <td>最小关节模组，满足感知扫描需求</td>
+</tr>
+<tr class="success">
+  <td colspan="2"><strong>全身合计</strong></td>
+  <td><strong>24</strong></td>
+  <td><strong>RS04×4 + RS03×10 + RS06×4 + RS02×2 + RS05×2 + RS00×2</strong></td>
+  <td>-</td>
+  <td>-</td>
+  <td>-</td>
+  <td><strong>18,926g</strong></td>
+  <td><strong>¥21,774</strong></td>
+  <td>约3,000美元，6种型号</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip">
+<strong>选型策略总结：</strong>
+<ul>
+  <li><strong>型号精简化</strong>：全身仅用6种型号（RS00/RS02/RS03/RS04/RS05/RS06），符合行业"3-6款标准规格覆盖全身"的最佳实践，降低供应链管理、备件库存、算法适配成本。</li>
+  <li><strong>下肢重载优先</strong>：髋Pitch和膝Pitch采用最大扭矩RS04（120N·m），确保行走稳定性；其他下肢关节用RS03（60N·m）平衡性能与重量。</li>
+  <li><strong>上肢轻量化</strong>：肩部用RS06（36N·m，621g）而非RS03（900g），单肩减重279g，双肩减重558g，显著降低上肢惯量。</li>
+  <li><strong>末端极致轻量</strong>：腕部用RS05（191g）、头部用RS00（310g），最小化远端重量，优化整机重心分布。</li>
+  <li><strong>灵足时代适用性评估</strong>：灵足时代产品线覆盖1.5-120N·m，完全满足本机器人各关节力矩需求。RS04（120N·m）可驱动1米高双足机器人，本机器人1.55米但体重控制在~30kg（低于灵足时代推荐的1米机器人典型负载），RS04用于髋膝有充分冗余。</li>
+</ul>
+</div>
+
+<h3>2.3 上肢轻量化方案选型理由</h3>
+
+<div class="card">
+<p><strong>设计哲学：</strong>上肢以"能操作"而非"能负重"为目标，参考宇树R1（单臂最大负载2kg）的轻量化思路，在保证基本操作能力的前提下最大限度降低重量。</p>
+
+<h4>肩关节选用 RS06（36N·m，621g）而非 RS03（60N·m，900g）的理由：</h4>
+<ul>
+  <li><strong>减重效益显著</strong>：单肩减重279g（-31%），双肩减重558g，直接降低躯干负载和行走能耗</li>
+  <li><strong>力矩匹配合理</strong>：单臂重约2.5kg，力臂0.25m，行走时肩关节力矩需求峰值约15-18N·m，RS06的36N·m峰值有2倍冗余</li>
+  <li><strong>转速优势</strong>：RS06空载480rpm vs RS03的195rpm，上肢需要更快的响应速度进行操作</li>
+  <li><strong>成本优势</strong>：RS06单价¥849 vs RS03的¥999，双肩节约¥300</li>
+</ul>
+
+<h4>肘关节选用 RS02（17N·m，380g）的理由：</h4>
+<ul>
+  <li>前臂+手重约1kg，力臂0.18m，操作峰值力矩约5N·m，RS02的17N·m有3倍冗余</li>
+  <li>重量仅380g，是RS06（621g）的61%，进一步降低上肢远端惯量</li>
+  <li>lerobot-humanoid开源方案中RS02已验证用于类似尺寸机器人关节</li>
+</ul>
+
+<h4>腕关节选用 RS05（5.5N·m，191g）的理由：</h4>
+<ul>
+  <li>腕部仅调整末端执行器姿态，几乎不承受重力负载</li>
+  <li>191g是全产品线最轻，最大化减轻远端重量</li>
+  <li>480rpm高转速支持快速姿态调整</li>
+</ul>
+</div>
+
+<!-- ========== 第3部分：力矩估算 ========== -->
+<h2 id="sec3">三、各关节力矩要求估算</h2>
+
+<h3>3.1 估算假设与基础参数</h3>
+
+<div class="card">
+<h4>整机参数假设</h4>
+<table>
+<tr><th>参数</th><th>数值</th><th>说明</th></tr>
+<tr><td>身高</td><td>1.55 m</td><td>设计目标</td></tr>
+<tr><td>整机重量</td><td>~30 kg</td><td>电机18.9kg + 机架8kg + 电子件3kg</td></tr>
+<tr><td>质心高度（站立）</td><td>~0.95 m</td><td>略低于人体比例</td></tr>
+<tr><td>单腿重量</td><td>~7.5 kg</td><td>含髋关节电机</td></tr>
+<tr><td>躯干+双臂+头部重量</td><td>~15 kg</td><td>上半身质量</td></tr>
+<tr><td>单臂重量</td><td>~2.5 kg</td><td>含肩肘腕电机</td></tr>
+<tr><td>头部重量</td><td>~2 kg</td><td>含相机、IMU、外壳</td></tr>
+</table>
+
+<h4>质量分布模型</h4>
+<table>
+<tr><th>部位</th><th>质量</th><th>质心位置（距地面）</th></tr>
+<tr><td>头部+颈部</td><td>2 kg</td><td>1.45 m</td></tr>
+<tr><td>躯干（含腰、电池、主控）</td><td>10 kg</td><td>1.05 m</td></tr>
+<tr><td>单臂（含手）</td><td>2.5 kg</td><td>1.10 m</td></tr>
+<tr><td>单腿（含髋）</td><td>7.5 kg</td><td>0.60 m</td></tr>
+<tr><td><strong>合计</strong></td><td><strong>30 kg</strong></td><td>-</td></tr>
+</table>
+</div>
+
+<h3>3.2 力矩估算方法</h3>
+
+<div class="formula">
+<p><strong>基本公式：</strong> T = F × r × k</p>
+<p><strong>其中：</strong></p>
+<ul>
+  <li>T = 关节所需扭矩 (N·m)</li>
+  <li>F = 关节承受的力 (N)，F = m × g，g = 9.81 m/s²</li>
+  <li>m = 关节承担的质量 (kg)</li>
+  <li>r = 等效力臂 (m)，即关节轴到质心的水平距离</li>
+  <li>k = 动态放大系数（工况相关）</li>
+</ul>
+<p><strong>工况动态系数：</strong></p>
+<ul>
+  <li>k = 1.0：静态站立</li>
+  <li>k = 1.2-1.5：正常行走（取1.5）</li>
+  <li>k = 2.0-2.5：快速行走/紧急平衡（取2.5为峰值）</li>
+  <li>k = 3.0：极限冲击（跌落缓冲等，仅踝关节）</li>
+</ul>
+</div>
+
+<h3>3.3 下肢关节力矩估算</h3>
+
+<h4>3.3.1 髋关节（Hip Pitch - 主驱动）</h4>
+<div class="card">
+<p><strong>承担质量：</strong>上半身 + 对侧摆动腿 = 15 + 7.5 = 22.5 kg</p>
+<p><strong>等效力臂：</strong>髋关节到上半身质心 ≈ 0.15 m（站立时）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+静态站立：T = 22.5 × 9.81 × 0.15 × 1.0 = 33.1 N·m<br>
+正常行走：T = 22.5 × 9.81 × 0.15 × 1.5 = 49.7 N·m<br>
+峰值（紧急平衡）：T = 22.5 × 9.81 × 0.15 × 2.5 = 82.7 N·m<br>
+极限工况：T = 22.5 × 9.81 × 0.15 × 3.0 = 99.2 N·m
+</div>
+<p><strong>选型匹配：</strong>RS04 额定40 N·m（满足行走连续工况49.7N·m略有不足，需注意热管理），峰值120 N·m（满足极限工况99.2N·m，冗余21%）</p>
+<p class="badge badge-success">✓ 推荐 RS04 (120 N·m峰值)，连续工况下需关注散热</p>
+</div>
+
+<h4>3.3.2 膝关节（Knee Pitch）</h4>
+<div class="card">
+<p><strong>承担质量：</strong>躯干 + 双臂 + 头部 + 对侧大腿 ≈ 15 + 3 = 18 kg</p>
+<p><strong>等效力臂：</strong>膝关节到质心 ≈ 0.12 m（支撑相屈膝时）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+静态站立：T = 18 × 9.81 × 0.12 × 1.0 = 21.2 N·m<br>
+正常行走：T = 18 × 9.81 × 0.12 × 1.5 = 31.8 N·m<br>
+峰值（支撑相缓冲）：T = 18 × 9.81 × 0.12 × 2.5 = 52.9 N·m<br>
+极限工况（下蹲/跌落缓冲）：T = 18 × 9.81 × 0.12 × 3.0 = 63.5 N·m
+</div>
+<p><strong>选型匹配：</strong>RS04 额定40 N·m（满足行走连续工况31.8N·m），峰值120 N·m（满足极限工况63.5N·m，冗余89%）</p>
+<p class="badge badge-success">✓ 推荐 RS04 (120 N·m峰值)，冗余充足</p>
+</div>
+
+<h4>3.3.3 踝关节（Ankle Pitch / Roll）</h4>
+<div class="card">
+<p><strong>承担质量：</strong>几乎全身 = 30 kg（单腿支撑相）</p>
+<p><strong>等效力臂：</strong>踝关节到质心 ≈ 0.06 m（足部长度的一半）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+静态站立：T = 30 × 9.81 × 0.06 × 1.0 = 17.7 N·m<br>
+正常行走：T = 30 × 9.81 × 0.06 × 1.5 = 26.5 N·m<br>
+峰值（ZMP调节）：T = 30 × 9.81 × 0.06 × 2.5 = 44.1 N·m<br>
+极限工况（着地冲击）：T = 30 × 9.81 × 0.06 × 3.0 = 52.9 N·m
+</div>
+<p><strong>选型匹配：</strong>RS03 额定21 N·m（接近行走连续工况26.5N·m，需注意热管理），峰值60 N·m（满足极限工况52.9N·m，冗余13%）</p>
+<p class="badge badge-warning">⚠ 推荐 RS03 (60 N·m峰值)，冗余略紧，控制策略需限制踝关节极限工况</p>
+</div>
+
+<h4>3.3.4 髋关节 Yaw / Roll</h4>
+<div class="card">
+<p><strong>承担质量：</strong>上半身 = 15 kg（Yaw主要承受旋转惯量，Roll承受侧向力矩）</p>
+<p><strong>等效力臂：</strong>Yaw取0.10m（躯干宽度），Roll取0.12m（骨盆半宽）</p>
+<p><strong>计算（Roll为例）：</strong></p>
+<div class="formula">
+正常行走：T = 15 × 9.81 × 0.12 × 1.5 = 26.5 N·m<br>
+峰值（侧向平衡）：T = 15 × 9.81 × 0.12 × 2.5 = 44.1 N·m
+</div>
+<p><strong>选型匹配：</strong>RS03 额定21 N·m（满足连续工况26.5N·m略紧），峰值60 N·m（满足峰值44.1N·m，冗余36%）</p>
+<p class="badge badge-success">✓ 推荐 RS03 (60 N·m峰值)</p>
+</div>
+
+<h3>3.4 腰关节力矩估算</h3>
+<div class="card">
+<p><strong>承担质量：</strong>头部 + 双臂 = 2 + 5 = 7 kg（腰部以上相对腰部以下）</p>
+<p><strong>等效力臂：</strong>0.10 m（躯干半径）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+正常操作：T = 7 × 9.81 × 0.10 × 1.5 = 10.3 N·m<br>
+峰值（快速转身）：T = 7 × 9.81 × 0.10 × 2.5 = 17.2 N·m
+</div>
+<p><strong>选型匹配：</strong>RS03 额定21 N·m（远超峰值需求17.2N·m），峰值60 N·m（冗余249%）</p>
+<p class="badge badge-success">✓ 推荐 RS03 (60 N·m峰值)，冗余充足，甚至可考虑降级为RS06以减重</p>
+</div>
+
+<h3>3.5 上肢关节力矩估算</h3>
+
+<div class="card">
+<h4>肩关节（Shoulder Pitch / Roll）</h4>
+<p><strong>承担质量：</strong>单臂 = 2.5 kg（含肩以下所有部件）</p>
+<p><strong>等效力臂：</strong>0.25 m（大臂长度）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+静态：T = 2.5 × 9.81 × 0.25 × 1.0 = 6.1 N·m<br>
+正常操作：T = 2.5 × 9.81 × 0.25 × 1.5 = 9.2 N·m<br>
+峰值（快速操作）：T = 2.5 × 9.81 × 0.25 × 2.5 = 15.3 N·m
+</div>
+<p><strong>选型匹配：</strong>RS06 额定11 N·m（满足操作工况9.2N·m），峰值36 N·m（满足峰值15.3N·m，冗余135%）</p>
+<p class="badge badge-success">✓ 推荐 RS06 (36 N·m峰值)</p>
+</div>
+
+<div class="card">
+<h4>肘关节（Elbow Pitch）</h4>
+<p><strong>承担质量：</strong>前臂 + 手 ≈ 1.0 kg</p>
+<p><strong>等效力臂：</strong>0.18 m（小臂长度）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+正常操作：T = 1.0 × 9.81 × 0.18 × 1.5 = 2.6 N·m<br>
+峰值（快速屈伸）：T = 1.0 × 9.81 × 0.18 × 2.5 = 4.4 N·m
+</div>
+<p><strong>选型匹配：</strong>RS02 额定7 N·m（满足操作工况2.6N·m），峰值17 N·m（满足峰值4.4N·m，冗余286%）</p>
+<p class="badge badge-success">✓ 推荐 RS02 (17 N·m峰值)，冗余充足</p>
+</div>
+
+<div class="card">
+<h4>腕关节（Wrist Yaw）</h4>
+<p><strong>承担质量：</strong>手部 ≈ 0.3 kg</p>
+<p><strong>等效力臂：</strong>0.05 m</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+正常操作：T = 0.3 × 9.81 × 0.05 × 1.5 = 0.2 N·m<br>
+峰值：T = 0.3 × 9.81 × 0.05 × 2.5 = 0.4 N·m
+</div>
+<p><strong>选型匹配：</strong>RS05 额定1.8 N·m（远超需求），峰值5.5 N·m</p>
+<p class="badge badge-success">✓ 推荐 RS05 (5.5 N·m峰值)</p>
+</div>
+
+<h3>3.6 头部关节力矩估算</h3>
+<div class="card">
+<p><strong>承担质量：</strong>头部（含相机、IMU、外壳）≈ 2 kg</p>
+<p><strong>等效力臂：</strong>0.08 m（颈部到头部质心）</p>
+<p><strong>计算：</strong></p>
+<div class="formula">
+正常转动：T = 2 × 9.81 × 0.08 × 1.5 = 2.4 N·m<br>
+峰值（快速转头）：T = 2 × 9.81 × 0.08 × 2.5 = 3.9 N·m
+</div>
+<p><strong>选型匹配：</strong>RS00 额定5 N·m（满足峰值需求3.9N·m），峰值14 N·m（冗余259%）</p>
+<p class="badge badge-success">✓ 推荐 RS00 (14 N·m峰值)</p>
+</div>
+
+<h3>3.7 力矩需求汇总表</h3>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>部位</th>
+  <th>关节</th>
+  <th>承担质量(kg)</th>
+  <th>力臂(m)</th>
+  <th>连续工况(N·m)</th>
+  <th>峰值工况(N·m)</th>
+  <th>极限工况(N·m)</th>
+  <th>推荐型号</th>
+  <th>模组额定(N·m)</th>
+  <th>模组峰值(N·m)</th>
+  <th>峰值冗余</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td rowspan="4">下肢</td>
+  <td>髋Pitch</td><td>22.5</td><td>0.15</td><td>49.7</td><td>82.7</td><td>99.2</td>
+  <td>RS04</td><td>40</td><td>120</td><td class="success">+21%</td>
+</tr>
+<tr>
+  <td>膝Pitch</td><td>18.0</td><td>0.12</td><td>31.8</td><td>52.9</td><td>63.5</td>
+  <td>RS04</td><td>40</td><td>120</td><td class="success">+89%</td>
+</tr>
+<tr>
+  <td>踝Pitch/Roll</td><td>30.0</td><td>0.06</td><td>26.5</td><td>44.1</td><td>52.9</td>
+  <td>RS03</td><td>21</td><td>60</td><td class="warning">+13%</td>
+</tr>
+<tr>
+  <td>髋Yaw/Roll</td><td>15.0</td><td>0.12</td><td>26.5</td><td>44.1</td><td>52.9</td>
+  <td>RS03</td><td>21</td><td>60</td><td class="success">+36%</td>
+</tr>
+<tr>
+  <td>腰部</td><td>腰Yaw/Roll</td><td>7.0</td><td>0.10</td><td>10.3</td><td>17.2</td><td>20.6</td>
+  <td>RS03</td><td>21</td><td>60</td><td class="success">+249%</td>
+</tr>
+<tr>
+  <td rowspan="3">上肢</td>
+  <td>肩Pitch/Roll</td><td>2.5</td><td>0.25</td><td>9.2</td><td>15.3</td><td>18.4</td>
+  <td>RS06</td><td>11</td><td>36</td><td class="success">+135%</td>
+</tr>
+<tr>
+  <td>肘Pitch</td><td>1.0</td><td>0.18</td><td>2.6</td><td>4.4</td><td>5.3</td>
+  <td>RS02</td><td>7</td><td>17</td><td class="success">+286%</td>
+</tr>
+<tr>
+  <td>腕Yaw</td><td>0.3</td><td>0.05</td><td>0.2</td><td>0.4</td><td>0.5</td>
+  <td>RS05</td><td>1.8</td><td>5.5</td><td class="success">+1275%</td>
+</tr>
+<tr>
+  <td>头部</td><td>颈Pitch/Yaw</td><td>2.0</td><td>0.08</td><td>2.4</td><td>3.9</td><td>4.7</td>
+  <td>RS00</td><td>5</td><td>14</td><td class="success">+259%</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<strong>冗余度说明：</strong>
+<ul>
+  <li><span class="tag tag-green">绿色（>20%）</span>：选型合理，有充分安全裕度</li>
+  <li><span class="tag tag-orange">黄色（0-20%）</span>：冗余较紧，需通过控制策略限制极限工况，加强散热管理</li>
+  <li>踝关节冗余仅13%，建议在控制算法中设置踝关节扭矩软限位（不超过48N·m），并避免高冲击着地动作</li>
+  <li>髋Pitch连续工况49.7N·m略超RS04额定40N·m，长时间行走需关注电机温升，建议增加风冷散热</li>
+</ul>
+</div>
+
+<!-- ========== 第4部分：机架设计 ========== -->
+<h2 id="sec4">四、机架模型设计及加工</h2>
+
+<h3>4.1 设计总体思路</h3>
+
+<div class="card">
+<p>机架设计参考 LeRobot Humanoid 开源 Onshape CAD 方案（<a href="https://cad.onshape.com/documents/fb645318a27646d1d8840be6/w/d1cae8805fb652b4d1614997/e/804a1da43f242001a05129b4" target="_blank">公开CAD文档链接</a>），采用 <strong>"碳纤维管主承力 + 3D打印连接件 + 铝合金关键节点"</strong> 的混合材料策略，在轻量化、强度、成本、可制造性之间取得最优平衡。</p>
+
+<p><strong>设计原则：</strong></p>
+<ul>
+  <li><strong>可复现性优先</strong>：所有零件可3D打印或采购标准件，支持快速迭代（参考lerobot-humanoid哲学）</li>
+  <li><strong>模块化设计</strong>：下肢、腰部、上肢、头部独立模块，便于装配和维护</li>
+  <li><strong>仿生结构</strong>：管状骨架模拟人体骨骼，3D打印关节座模拟骨端</li>
+  <li><strong>走线一体化</strong>：管内中空走线，关节座预留线缆通道</li>
+</ul>
+</div>
+
+<h3>4.2 机架结构设计要点</h3>
+
+<h4>4.2.1 下肢结构设计</h4>
+<div class="card">
+<p><strong>大腿（股骨段）：</strong></p>
+<ul>
+  <li>主承力件：碳纤维圆管，外径30mm，壁厚2mm，长度约300mm</li>
+  <li>两端连接件：3D打印PA-CF（尼龙碳纤维）关节座，包裹碳纤维管并用M4沉头螺丝固定</li>
+  <li>髋端关节座集成RS04安装法兰，膝端集成RS04安装法兰</li>
+  <li>管内穿设电机线缆（4根动力线+2根信号线/关节）</li>
+</ul>
+
+<p><strong>小腿（胫骨段）：</strong></p>
+<ul>
+  <li>主承力件：碳纤维圆管，外径25mm，壁厚2mm，长度约300mm</li>
+  <li>膝端连接RS04，踝端连接RS03（×2，俯仰+侧摆）</li>
+  <li>踝关节采用U型架结构，实现俯仰和侧摆正交布置</li>
+</ul>
+
+<p><strong>足部：</strong></p>
+<ul>
+  <li>3D打印PA-CF足板，尺寸约150mm×80mm×20mm</li>
+  <li>底部贴3mm橡胶层增加摩擦，中间层为蜂窝结构减重</li>
+  <li>预留4个力传感器安装位（可选配，用于ZMP测量）</li>
+  <li>足踝连接处使用交叉滚子轴承承受复合载荷</li>
+</ul>
+
+<p><strong>髋关节组件：</strong></p>
+<ul>
+  <li>3个关节正交布置：Yaw（垂直轴）→ Roll（前后轴）→ Pitch（左右轴）</li>
+  <li>髋Yaw电机RS03安装于骨盆底部，朝下布置</li>
+  <li>髋Roll电机RS03安装于髋Yaw输出端，侧向布置</li>
+  <li>髋Pitch电机RS04安装于髋Roll输出端，驱动大腿前后摆动</li>
+  <li>骨盆采用铝合金框架（6061-T6），宽约280mm，连接双腿和腰部</li>
+</ul>
+</div>
+
+<h4>4.2.2 腰部结构设计</h4>
+<div class="card">
+<ul>
+  <li>腰Yaw（RS03）安装于骨盆中央上方，驱动上半身旋转</li>
+  <li>腰Roll（RS03）安装于腰Yaw输出端，驱动上半身侧摆</li>
+  <li>两关节之间用铝合金转接盘连接，保证刚性</li>
+  <li>腰部以上连接躯干主框架，躯干内放置电池、主控、IMU</li>
+</ul>
+</div>
+
+<h4>4.2.3 上肢结构设计</h4>
+<div class="card">
+<p><strong>大臂：</strong></p>
+<ul>
+  <li>碳纤维圆管，外径20mm，壁厚1.5mm，长度约200mm</li>
+  <li>肩端连接RS06，肘端连接RS02</li>
+  <li>3D打印PA-CF关节座，轻量化镂空设计</li>
+</ul>
+
+<p><strong>小臂：</strong></p>
+<ul>
+  <li>碳纤维圆管，外径16mm，壁厚1.5mm，长度约180mm</li>
+  <li>肘端连接RS02，腕端连接RS05</li>
+  <li>末端预留法兰接口，可安装简单夹爪或操作工具</li>
+</ul>
+
+<p><strong>肩关节组件：</strong></p>
+<ul>
+  <li>肩Pitch（RS06）安装于躯干肩部，驱动大臂前后摆动</li>
+  <li>肩Roll（RS06）安装于肩Pitch输出端，驱动大臂外展内收</li>
+  <li>肩部连接件采用3D打印PA-CF，仿生球面设计</li>
+</ul>
+</div>
+
+<h4>4.2.4 躯干与头部结构设计</h4>
+<div class="card">
+<p><strong>躯干：</strong></p>
+<ul>
+  <li>主框架：铝合金6061-T6板材，厚度3mm，折弯焊接成型</li>
+  <li>外形尺寸：宽280mm × 厚120mm × 高400mm</li>
+  <li>内部集成：电池仓（腰部后方）、主控板（背部）、IMU（胸部中央）</li>
+  <li>前胸面板可拆卸，便于调试和维护</li>
+  <li>背部预留散热风扇安装位</li>
+</ul>
+
+<p><strong>头部：</strong></p>
+<ul>
+  <li>3D打印PLA+外壳，尺寸约150mm×120mm×100mm</li>
+  <li>颈Pitch（RS00）+ 颈Yaw（RS00）正交布置于颈部</li>
+  <li>面部安装深度相机（如Intel RealSense D435）</li>
+  <li>顶部可选配LiDAR（如Livox MID-360）</li>
+  <li>内部预留扬声器、麦克风安装位</li>
+</ul>
+</div>
+
+<h3>4.3 材料选择建议</h3>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>部位</th>
+  <th>推荐材料</th>
+  <th>规格</th>
+  <th>材料特性</th>
+  <th>选择理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>大腿/小腿主承力管</td>
+  <td><strong>碳纤维圆管 (T700级)</strong></td>
+  <td>外径25-30mm, 壁厚2mm</td>
+  <td>密度1.6g/cm³, 抗拉强度3500MPa, 比强度为钢的7倍</td>
+  <td>极致轻量化，抗弯刚度高，受力方向明确适合管材</td>
+</tr>
+<tr>
+  <td>大臂/小臂管</td>
+  <td><strong>碳纤维圆管 (T700级)</strong></td>
+  <td>外径16-20mm, 壁厚1.5mm</td>
+  <td>同上</td>
+  <td>上肢轻量化核心措施</td>
+</tr>
+<tr>
+  <td>关节连接座/法兰</td>
+  <td><strong>PA-CF (尼龙碳纤维)</strong></td>
+  <td>3D打印, 填充率≥40%</td>
+  <td>抗拉强度80MPa, 耐温120℃, 抗冲击性好</td>
+  <td>复杂几何形状一体成型，强度远超PLA+</td>
+</tr>
+<tr>
+  <td>骨盆/躯干主框架</td>
+  <td><strong>铝合金 6061-T6</strong></td>
+  <td>板材厚度3mm</td>
+  <td>密度2.7g/cm³, 抗拉强度310MPa, 易加工</td>
+  <td>综合性价比最优，承载能力足够，焊接/螺栓连接成熟</td>
+</tr>
+<tr>
+  <td>关键受力销轴</td>
+  <td><strong>不锈钢 304 / 钛合金 TC4</strong></td>
+  <td>直径8-12mm</td>
+  <td>不锈钢抗拉520MPa, 钛合金抗拉950MPa</td>
+  <td>关节销轴承受剪切力，需高强度材料</td>
+</tr>
+<tr>
+  <td>头部外壳/装饰件</td>
+  <td><strong>PLA+ / ABS</strong></td>
+  <td>3D打印, 填充率20%</td>
+  <td>成本低, 易打印, 外观好</td>
+  <td>非承力件，优先成本和外观</td>
+</tr>
+<tr>
+  <td>足板</td>
+  <td><strong>PA-CF + 橡胶</strong></td>
+  <td>3D打印+胶粘</td>
+  <td>PA-CF高强度, 橡胶高摩擦</td>
+  <td>足部承受冲击，需高强度+良好接地</td>
+</tr>
+<tr>
+  <td>轴承</td>
+  <td><strong>交叉滚子轴承 + 深沟球轴承</strong></td>
+  <td>标准件采购</td>
+  <td>交叉滚子承复合载荷, 深沟球承径向</td>
+  <td>关节转动核心件，直接采购标准件</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.4 加工方式</h3>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>零件类型</th>
+  <th>加工方式</th>
+  <th>设备/工艺</th>
+  <th>精度要求</th>
+  <th>周期</th>
+  <th>成本</th>
+  <th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>关节连接座（约30件）</td>
+  <td><strong>3D打印 FDM</strong></td>
+  <td>Bambu Lab X1C / Ultimaker S5, PA-CF材料</td>
+  <td>±0.2mm</td>
+  <td>3-5天</td>
+  <td>¥200-500/件</td>
+  <td>填充率40-60%, 关键面后期CNC精修</td>
+</tr>
+<tr>
+  <td>碳纤维管（8根）</td>
+  <td><strong>采购标准件+切割</strong></td>
+  <td>碳纤维管厂家定制长度, 金刚石锯切割</td>
+  <td>长度±1mm, 端面垂直度±0.5°</td>
+  <td>7-15天</td>
+  <td>¥50-200/根</td>
+  <td>T700级, 表面可喷砂增加胶接强度</td>
+</tr>
+<tr>
+  <td>骨盆/躯干框架</td>
+  <td><strong>CNC铝合金加工</strong></td>
+  <td>3轴CNC铣床, 6061-T6铝板</td>
+  <td>±0.1mm</td>
+  <td>7-10天</td>
+  <td>¥800-2000/件</td>
+  <td>关键承力件, 建议外协专业CNC厂</td>
+</tr>
+<tr>
+  <td>头部外壳</td>
+  <td><strong>3D打印 FDM</strong></td>
+  <td>PLA+材料, 填充20%</td>
+  <td>±0.3mm</td>
+  <td>1-2天</td>
+  <td>¥100-300</td>
+  <td>外观件, 后期打磨喷漆</td>
+</tr>
+<tr>
+  <td>关节销轴</td>
+  <td><strong>车削+热处理</strong></td>
+  <td>精密车床, 304不锈钢</td>
+  <td>±0.02mm</td>
+  <td>3-5天</td>
+  <td>¥50-100/件</td>
+  <td>外协机加工厂</td>
+</tr>
+<tr>
+  <td>轴承</td>
+  <td><strong>采购标准件</strong></td>
+  <td>交叉滚子轴承(RX系列) + 6207深沟球</td>
+  <td>标准精度P0级</td>
+  <td>3-7天</td>
+  <td>¥30-200/件</td>
+  <td>参考lerobot-humanoid BOM</td>
+</tr>
+<tr>
+  <td>紧固件</td>
+  <td><strong>采购标准件</strong></td>
+  <td>M3/M4/M5 不锈钢内六角螺栓、螺母、垫片</td>
+  <td>标准件</td>
+  <td>1-3天</td>
+  <td>¥500（全套）</td>
+  <td>参考lerobot-humanoid BOM</td>
+</tr>
+<tr>
+  <td>足板</td>
+  <td><strong>3D打印 + 后处理</strong></td>
+  <td>PA-CF打印 + 橡胶胶粘</td>
+  <td>±0.2mm</td>
+  <td>2-3天</td>
+  <td>¥300-500</td>
+  <td>蜂窝结构减重, 底面贴橡胶</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>4.5 机架重量估算</h3>
+
+<div class="card">
+<table>
+<tr><th>部件</th><th>材料</th><th>数量</th><th>单件重量</th><th>小计</th></tr>
+<tr><td>大腿管</td><td>碳纤维管Φ30×2</td><td>2</td><td>~80g</td><td>160g</td></tr>
+<tr><td>小腿管</td><td>碳纤维管Φ25×2</td><td>2</td><td>~65g</td><td>130g</td></tr>
+<tr><td>大臂管</td><td>碳纤维管Φ20×1.5</td><td>2</td><td>~40g</td><td>80g</td></tr>
+<tr><td>小臂管</td><td>碳纤维管Φ16×1.5</td><td>2</td><td>~30g</td><td>60g</td></tr>
+<tr><td>关节连接座</td><td>PA-CF 3D打印</td><td>~30</td><td>平均80g</td><td>2400g</td></tr>
+<tr><td>骨盆框架</td><td>铝合金6061-T6</td><td>1</td><td>~1200g</td><td>1200g</td></tr>
+<tr><td>躯干框架</td><td>铝合金6061-T6</td><td>1</td><td>~1500g</td><td>1500g</td></tr>
+<tr><td>头部外壳</td><td>PLA+ 3D打印</td><td>1</td><td>~400g</td><td>400g</td></tr>
+<tr><td>足板</td><td>PA-CF + 橡胶</td><td>2</td><td>~250g</td><td>500g</td></tr>
+<tr><td>销轴、轴承、紧固件</td><td>金属标准件</td><td>-</td><td>-</td><td>~1500g</td></tr>
+<tr class="highlight"><td colspan="4"><strong>机架总计</strong></td><td><strong>~7,930g (约8kg)</strong></td></tr>
+</table>
+
+<p><strong>整机重量汇总：</strong></p>
+<ul>
+  <li>关节模组：18.9 kg</li>
+  <li>机架结构：8.0 kg</li>
+  <li>电子件（主控、IMU、电池、相机、线束）：~3.0 kg</li>
+  <li><strong>整机总重：~30 kg</strong></li>
+</ul>
+</div>
+
+<h3>4.6 参考开源资源</h3>
+
+<div class="card">
+<ul>
+  <li><strong>LeRobot Humanoid 开源CAD (Onshape)：</strong><br>
+  <a href="https://cad.onshape.com/documents/fb645318a27646d1d8840be6/w/d1cae8805fb652b4d1614997/e/804a1da43f242001a05129b4" target="_blank">cad.onshape.com/documents/fb645318...</a></li>
+  <li><strong>硬件仓库 (STL文件、BOM、装配文档)：</strong><br>
+  <a href="https://github.com/Virgileboat/lerobot-humanoid-hardware" target="_blank">github.com/Virgileboat/lerobot-humanoid-hardware</a></li>
+  <li><strong>运行时仓库 (电机控制、步态、仿真)：</strong><br>
+  <a href="https://github.com/Virgileboat/lerobot-humanoid-runtime" target="_blank">github.com/Virgileboat/lerobot-humanoid-runtime</a></li>
+  <li><strong>灵足时代产品资料 (Gitee)：</strong><br>
+  <a href="https://api.gitee.com/robstride/rob-stride_release" target="_blank">gitee.com/robstride/rob-stride_release</a></li>
+  <li><strong>灵足时代产品规格PDF：</strong><br>
+  <a href="https://files.seeedstudio.com/products/RobStride/灵足时代产品规格介绍%20RobStride%20Product%20Specification%20Document%2020250626.pdf" target="_blank">RobStride Product Specification Document</a></li>
+</ul>
+</div>
+
+<!-- ========== 第5部分：BOM清单 ========== -->
+<h2 id="sec5">五、完整BOM清单</h2>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>类别</th>
+  <th>名称</th>
+  <th>型号/规格</th>
+  <th>数量</th>
+  <th>单价</th>
+  <th>小计</th>
+  <th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr><td rowspan="6"><strong>关节模组</strong></td>
+<td>RobStride RS04 (120N·m)</td><td>QDD, 9:1, 48V, CAN-FD</td><td>4</td><td>¥1,199</td><td>¥4,796</td><td>灵足时代</td></tr>
+<tr><td>RobStride RS03 (60N·m)</td><td>QDD, 9:1, 48V, CAN-FD</td><td>10</td><td>¥999</td><td>¥9,990</td><td>灵足时代</td></tr>
+<tr><td>RobStride RS06 (36N·m)</td><td>QDD, 9:1, 48V, CAN-FD</td><td>4</td><td>¥849</td><td>¥3,396</td><td>灵足时代</td></tr>
+<tr><td>RobStride RS02 (17N·m)</td><td>QDD, 7.75:1, 48V, CAN-FD</td><td>2</td><td>¥699</td><td>¥1,398</td><td>灵足时代</td></tr>
+<tr><td>RobStride RS05 (5.5N·m)</td><td>QDD, 7.75:1, 48V, CAN-FD</td><td>2</td><td>¥499</td><td>¥998</td><td>灵足时代</td></tr>
+<tr><td>RobStride RS00 (14N·m)</td><td>QDD, 10:1, 48V, CAN-FD</td><td>2</td><td>¥598</td><td>¥1,196</td><td>灵足时代</td></tr>
+<tr class="highlight"><td colspan="5"><strong>关节模组小计</strong> (24个)</td><td><strong>¥21,774</strong></td><td>-</td></tr>
+
+<tr><td rowspan="5"><strong>电子件</strong></td>
+<td>树莓派5 (8GB)</td><td>主控计算机</td><td>1</td><td>¥600</td><td>¥600</td><td>树莓派官方</td></tr>
+<tr><td>CAN-FD适配器</td><td>SAVVYCANFD 2CH, USB双通道</td><td>1</td><td>¥300</td><td>¥300</td><td>SAVVY</td></tr>
+<tr><td>IMU模块</td><td>BNO085 breakout board</td><td>1</td><td>¥150</td><td>¥150</td><td>Adafruit</td></tr>
+<tr><td>深度相机</td><td>Intel RealSense D435</td><td>1</td><td>¥1,500</td><td>¥1,500</td><td>Intel</td></tr>
+<tr><td>锂电池组</td><td>48V 15Ah (67.2V峰值), 带BMS</td><td>1</td><td>¥1,500</td><td>¥1,500</td><td>定制/采购</td></tr>
+<tr class="highlight"><td colspan="5"><strong>电子件小计</strong></td><td><strong>¥4,050</strong></td><td>-</td></tr>
+
+<tr><td rowspan="4"><strong>结构件材料</strong></td>
+<td>碳纤维管</td><td>T700级, Φ30/25/20/16mm各规格</td><td>8根</td><td>¥150</td><td>¥1,200</td><td>碳纤维管厂</td></tr>
+<tr><td>3D打印耗材</td><td>PA-CF (尼龙碳纤维) 2kg</td><td>2</td><td>¥400</td><td>¥800</td><td>Bambu/Polymaker</td></tr>
+<tr><td>3D打印耗材</td><td>PLA+ 1kg</td><td>1</td><td>¥100</td><td>¥100</td><td>Elegoo</td></tr>
+<tr><td>铝合金板材</td><td>6061-T6, 3mm厚</td><td>0.5m²</td><td>¥300</td><td>¥300</td><td>铝材供应商</td></tr>
+<tr class="highlight"><td colspan="5"><strong>结构件材料小计</strong></td><td><strong>¥2,400</strong></td><td>-</td></tr>
+
+<tr><td rowspan="4"><strong>标准件</strong></td>
+<td>交叉滚子轴承</td><td>RX系列, 各规格</td><td>~12</td><td>¥100</td><td>¥1,200</td><td>轴承供应商</td></tr>
+<tr><td>深沟球轴承</td><td>6207等标准型号</td><td>~8</td><td>¥30</td><td>¥240</td><td>轴承供应商</td></tr>
+<tr><td>紧固件套装</td><td>M3/M4/M5不锈钢内六角</td><td>1套</td><td>¥500</td><td>¥500</td><td>标准件采购</td></tr>
+<tr><td>销轴、垫片、卡簧</td><td>304不锈钢</td><td>1套</td><td>¥400</td><td>¥400</td><td>机加工/采购</td></tr>
+<tr class="highlight"><td colspan="5"><strong>标准件小计</strong></td><td><strong>¥2,340</strong></td><td>-</td></tr>
+
+<tr><td><strong>外协加工</strong></td>
+<td>CNC铝合金加工</td><td>骨盆+躯干框架</td><td>2件</td><td>¥1,500</td><td>¥3,000</td><td>CNC外协厂</td></tr>
+
+<tr><td><strong>线束辅材</strong></td>
+<td>线缆、接插件、热缩管等</td><td>-</td><td>1套</td><td>¥500</td><td>¥500</td><td>电子市场</td></tr>
+
+<tr class="success">
+  <td colspan="5"><strong>整机BOM总计</strong></td>
+  <td><strong>¥34,064</strong></td>
+  <td>约$4,700 USD</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="tip">
+<strong>成本结构分析：</strong>
+<ul>
+  <li>关节模组占比 <strong>64%</strong>（¥21,774）——核心成本，灵足时代国产供应链已将成本压至最低</li>
+  <li>结构件+标准件占比 <strong>14%</strong>（¥4,740）——得益于3D打印和碳纤维管方案</li>
+  <li>电子件占比 <strong>12%</strong>（¥4,050）——树莓派5+CAN-FD方案极低成本</li>
+  <li>外协加工占比 <strong>9%</strong>（¥3,000）——仅骨盆/躯干需CNC外协</li>
+  <li>对比：lerobot-humanoid开源双足平台（仅下半身12DOF）约$2,636，本方案全身24DOF约$4,700，性价比合理</li>
+</ul>
+</div>
+
+<!-- ========== 第6部分：实施建议 ========== -->
+<h2 id="sec6">六、实施建议与风险提示</h2>
+
+<h3>6.1 开发阶段建议</h3>
+<div class="card">
+<ol>
+  <li><strong>第1阶段（电机调试，1-2周）：</strong>采购全套24个灵足时代电机，使用RobStride CAN-USB调试模块逐一完成ID分配、参数标定、限位设置。在桌面测试架上验证通信和扭矩响应，确保CAN-FD总线稳定。</li>
+  <li><strong>第2阶段（单腿组装测试，2-3周）：</strong>3D打印单腿所有连接件，组装单腿6 DOF系统，在测试架上验证行走步态、力矩输出、温升情况。重点验证RS04髋/膝和RS03踝的散热表现。</li>
+  <li><strong>第3阶段（双腿+腰部，3-4周）：</strong>组装双腿和腰部，实现站立平衡和原地踏步。部署lerobot-humanoid-runtime开源控制框架，调试ZMP平衡算法。</li>
+  <li><strong>第4阶段（全身集成，3-4周）：</strong>加装上肢和头部，完成整机集成。调试双臂简单操作（抓取、放置）和头部视觉感知。进行整机行走测试。</li>
+  <li><strong>第5阶段（优化迭代，持续）：</strong>根据测试结果优化机架设计、控制参数、散热方案。利用3D打印快速迭代优势持续改进。</li>
+</ol>
+</div>
+
+<h3>6.2 技术风险与应对</h3>
+
+<div class="scroll-table">
+<table>
+<thead>
+<tr>
+  <th>风险点</th>
+  <th>风险等级</th>
+  <th>影响</th>
+  <th>应对措施</th>
+</tr>
+</thead>
+<tbody>
+<tr class="danger">
+  <td>踝关节RS03冗余仅13%</td>
+  <td><span class="badge badge-danger">高</span></td>
+  <td>极限工况下扭矩饱和，可能导致跌倒</td>
+  <td>1) 控制策略设置踝关节扭矩软限位48N·m；2) 增加踝关节被动弹簧机构辅助缓冲；3) 若仍不足可升级为RS04（但增重520g/侧）</td>
+</tr>
+<tr class="danger">
+  <td>髋Pitch RS04连续工况略超额定</td>
+  <td><span class="badge badge-danger">高</span></td>
+  <td>长时间行走电机过热，触发保护</td>
+  <td>1) 髋关节增加主动风冷（微型风扇）；2) 控制策略限制连续行走时长（单次≤10分钟）；3) 监测电机温度，超70℃降功率运行</td>
+</tr>
+<tr>
+  <td>3D打印件强度不足</td>
+  <td><span class="badge badge-warning">中</span></td>
+  <td>关节连接座断裂，尤其是受力较大的髋/膝</td>
+  <td>1) 关键件用PA-CF而非PLA+，填充率≥40%；2) 打印方向优化，使层间应力最小；3) 关键受力面后期CNC精修或镶嵌金属衬套</td>
+</tr>
+<tr>
+  <td>整机重心偏高</td>
+  <td><span class="badge badge-warning">中</span></td>
+  <td>行走稳定性下降</td>
+  <td>1) 电池放置于腰部下方（骨盆内）；2) 上肢采用轻量化方案降低远端重量；3) 控制策略加强躯干姿态补偿</td>
+</tr>
+<tr>
+  <td>CAN-FD总线负载</td>
+  <td><span class="badge badge-warning">中</span></td>
+  <td>24个电机高频通信可能超出总线带宽</td>
+  <td>1) 采用双通道CAN-FD（SAVVYCANFD 2CH），下肢12电机+上半身12电机分通道；2) 控制频率500Hz，通信协议使用MIT精简格式</td>
+</tr>
+<tr>
+  <td>电池续航不足</td>
+  <td><span class="badge badge-warning">中</span></td>
+  <td>行走功耗高，续航可能<1小时</td>
+  <td>1) 选用15Ah大容量锂电池（参考宇树H1规格）；2) 优化步态降低能耗；3) 待机时自动降功耗</td>
+</tr>
+<tr>
+  <td>树莓派5算力限制</td>
+  <td><span class="badge badge-warning">中</span></td>
+  <td>高频闭环控制（500Hz）+视觉处理可能算力不足</td>
+  <td>1) 参考lerobot-humanoid已验证的Python+CAN-FD方案（500Hz可行）；2) 视觉处理降频至30Hz；3) 后期可升级至Jetson Orin NX</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>6.3 后期升级路径</h3>
+<div class="card">
+<ul>
+  <li><strong>上肢扩展：</strong>当前4 DOF/臂可扩展至6 DOF/臂（增加肩Yaw+腕Pitch），选用RS05/RS00小扭矩模组，增重约0.5kg/臂</li>
+  <li><strong>灵巧手：</strong>末端可加装简单二指夹爪（¥200）或五指灵巧手（¥5000+），根据操作任务复杂度选择</li>
+  <li><strong>力感知：</strong>足部可加装四维力传感器（¥2000/脚），实现ZMP主动控制，显著提升行走稳定性</li>
+  <li><strong>算力升级：</strong>树莓派5可升级至Nvidia Jetson Orin NX（40-100 TOPS），支持强化学习策略在线推理</li>
+  <li><strong>视觉升级：</strong>D435可升级至D455（更远距离）或增加Livox MID-360 LiDAR（360°环境感知）</li>
+</ul>
+</div>
+
+<div class="note">
+<strong>关键结论：</strong>
+<ul>
+  <li>本方案以 <strong>约¥34,000（$4,700）</strong> 的BOM成本实现 24 DOF 全身人形机器人，关节模组采用灵足时代RobStride全系列，机架设计借鉴lerobot-humanoid开源方案</li>
+  <li>下肢髋/膝采用RS04（120N·m）满足行走主力矩需求，踝/髋Yaw-Roll/腰部采用RS03（60N·m）平衡性能与重量</li>
+  <li>上肢采用RS06/RS02/RS05轻量化组合，双臂仅3.6kg，远低于下肢12.9kg</li>
+  <li>主要风险在踝关节冗余度（13%）和髋Pitch散热，需通过控制策略和热管理应对</li>
+  <li>lerobot-humanoid开源生态提供完整的CAD、BOM、运行时软件，可显著加速开发进程</li>
+</ul>
+</div>
+
+</div>
+</body>
+</html>
