@@ -25,6 +25,7 @@
 # 因为配置中可能包含绝对路径引用，如果知识库移动到不同路径或系统，这些路径可能失效，导致布局错误或文件无法打开
 .obsidian/workspace
 .obsidian/workspace.json
+*.code-workspace
 
 
 # 系统 同步/发布相关
